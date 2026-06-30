@@ -20,16 +20,18 @@ pub async fn ensure_server(api_url: &str) -> Result<()> {
         }
     }
 
-    // Find the workspace root (where Cargo.toml with [workspace] lives)
-    let manifest_dir = std::env::var("CARGO_MANIFEST_DIR")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|_| std::env::current_dir().unwrap());
+    // Find the workspace root using the binary's own location
+    // e.g. omni.exe at /omni-deploy/target/debug/omni.exe → workspace is /omni-deploy
+    let exe_path = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().and_then(|p| p.parent()).and_then(|p| p.parent()).map(|p| p.to_path_buf()));
 
-    // Walk up to find workspace root
-    let workspace_root = find_workspace_root(&manifest_dir)
-        .or_else(|| find_workspace_root(&std::env::current_dir().unwrap()))
+    let workspace_root = exe_path
+        .as_ref()
+        .and_then(|p| find_workspace_root(p))
         .ok_or_else(|| color_eyre::eyre::eyre!(
-            "Could not find omni-deploy workspace root. Run this command from within the omni-deploy project."
+            "Could not find omni-deploy workspace root.\n\nExpected omni.exe to be at: omni-deploy/target/debug/omni.exe\nBut found binary at: {}\n\nTry running from the omni-deploy directory.",
+            std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "unknown".to_string())
         ))?;
 
     tracing::info!("Starting API server from {}", workspace_root.display());
