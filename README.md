@@ -40,149 +40,41 @@ A Rust-based, CLI-first serverless deployment platform where developers deploy c
 - **PostgreSQL 16+** running locally (or Docker)
 - **just** command runner (optional, for `justfile` recipes)
 
-## Quick Start — Step-by-Step Terminal Setup
+## Quick Start — Sirf 4 Steps
 
-### Option A: Local Development
-
-#### 1. Clone and build
-
-### 1. Clone and build
+### 1. Clone & Build
 
 ```bash
-git clone <repo-url> omni-deploy
+git clone https://github.com/mayanksaraswat086-art/omni-deploy.git
 cd omni-deploy
 cargo build --workspace
 ```
 
-### 2. Verify it compiles
+### 2. Start Server (One Command)
 
-```bash
-cargo check --workspace
-```
-
-### 3. Run unit tests
-
-```bash
-cargo test --workspace
-```
-
-Expected output:
-```
-test result: ok. 18 passed; 0 failed
-```
-
-### 4. Set up PostgreSQL
-
-Make sure PostgreSQL is running. Then create the database:
-
-```bash
-# Connect to PostgreSQL and create the database
-psql -U postgres -c "CREATE DATABASE omni_deploy;"
-```
-
-### 1b. One-Click Setup (Docker)
-
-Ek hi command sab start karo — PostgreSQL + API server:
-
+**Docker se** (recommended):
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
+Yeh PostgreSQL + API server background mein start karta hai aur default user register karta hai.
 
-Iske baad direct CLI use karo (steps 9-11), alag se server start karne ki zaroorat nahi.
-
-### 1c. Windows — Quick Setup (No Docker required)
-
-Run the setup script to install PostgreSQL automatically:
-
+**Docker nahi hai to** PostgreSQL alag se install karo (https://www.postgresql.org/download/) aur phir:
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
-```
-
-This installs PostgreSQL via winget, creates the `omni_deploy` database, and sets environment variables.
-
-If winget fails, download PostgreSQL from:
-https://www.enterprisedb.com/downloads/postgres-postgresql-downloads
-
-### 5. Configure environment
-
-Create a `.env` file in the project root (or copy defaults are already set):
-
-```bash
-# Or set these as environment variables directly
 $env:DATABASE_URL="postgres://postgres:postgres@localhost:5432/omni_deploy"
-$env:JWT_SECRET="your-secret-key-change-in-production"
-$env:API_HOST="0.0.0.0"
-$env:API_PORT="3000"
-```
-
-> **On Windows PowerShell:** Use `$env:VAR="value"` to set env vars for the current session.
-
-### 6. Start the API server
-
-```bash
+$env:JWT_SECRET="my-dev-secret"
 cargo run -p omni-api
 ```
 
-The server starts on `http://0.0.0.0:3000` and automatically runs database migrations.
-
-### 7. Register a user (in a new terminal)
+### 3. Deploy Your Project
 
 ```bash
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"password123"}'
-```
-
-### 8. Log in via CLI
-
-```bash
-cargo run -p omni-cli -- login
-```
-
-Enter the email and password from step 7.
-
-### 9. Initialize a project
-
-```bash
-mkdir -p ~/my-first-deploy
-cd ~/my-first-deploy
-cargo run -p omni-cli -- init --name my-first-deploy --language python
-```
-
-This creates an `omni.toml` file.
-
-### 10. Deploy!
-
-```bash
-# From inside the project directory
+cd C:\Users\Mayank\Desktop\your-project
+cargo run -p omni-cli -- init --name my-app --language node
 cargo run -p omni-cli -- deploy
-```
-
-The CLI creates the project on the API, uploads source code, and prints a URL like `https://my-first-deploy-abc12345.omni.app`.
-
-### 11. Check deployment status
-
-```bash
 cargo run -p omni-cli -- status
 ```
 
-### 12. Generate an API key
-
-```bash
-curl -X POST http://localhost:3000/api/api-keys \
-  -H "Authorization: Bearer <JWT_TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"my-key"}'
-```
-
-### 13. List API keys
-
-```bash
-curl http://localhost:3000/api/api-keys \
-  -H "Authorization: Bearer <JWT_TOKEN>"
-```
-
-### Option B: Docker Deployment (Production-like)
+### 4. Docker Production Deploy
 
 #### 1. Start all services
 
