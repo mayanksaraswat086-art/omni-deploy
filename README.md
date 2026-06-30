@@ -80,7 +80,17 @@ Make sure PostgreSQL is running. Then create the database:
 psql -U postgres -c "CREATE DATABASE omni_deploy;"
 ```
 
-### 1b. Windows — Quick Setup (No Docker required)
+### 1b. One-Click Setup (Docker)
+
+Ek hi command sab start karo — PostgreSQL + API server:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1
+```
+
+Iske baad direct CLI use karo (steps 9-11), alag se server start karne ki zaroorat nahi.
+
+### 1c. Windows — Quick Setup (No Docker required)
 
 Run the setup script to install PostgreSQL automatically:
 
@@ -367,7 +377,8 @@ omni-deploy/
 ├── docker-compose.yml      # Docker Compose (Postgres + MinIO + API)
 ├── .env.example            # Environment variable template
 ├── scripts/
-│   └── setup.ps1           # Windows setup script (install PostgreSQL)
+│   ├── setup.ps1           # Windows setup script (install PostgreSQL)
+│   └── start.ps1           # One-click: Docker + API server start
 ├── crates/
 │   ├── omni-common/        # Shared types, config parser, errors
 │   │   └── src/
