@@ -1,0 +1,23 @@
+[package]
+name = "omni-build"
+version = "0.1.0"
+edition = "2021"
+description = "Build system for Omni Deploy — language detection, rootfs assembly, artifact storage"
+
+[dependencies]
+omni-common = { path = "../omni-common" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+color-eyre = "0.6"
+anyhow = "1"
+flate2 = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tar = "0.4"
+tempfile = "3"
+walkdir = "2"
+futures-util = "0.3"
+bytes = "1"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }

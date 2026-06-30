@@ -1,0 +1,23 @@
+[package]
+name = "omni-runtime"
+version = "0.1.0"
+edition = "2021"
+description = "Serverless runtime — Firecracker VM orchestration, reverse proxy, idle scheduling"
+
+[dependencies]
+omni-common = { path = "../omni-common" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+color-eyre = "0.6"
+hyper = { version = "1", features = ["server", "client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "client-legacy"] }
+http-body-util = "0.1"
+http = "1"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+rand = "0.8"
+bytes = "1"
+sqlx = { version = "0.8", features = ["postgres", "runtime-tokio", "uuid", "chrono", "derive"] }

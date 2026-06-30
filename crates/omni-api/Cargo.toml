@@ -1,0 +1,32 @@
+[package]
+name = "omni-api"
+version = "0.1.0"
+edition = "2021"
+description = "Backend API server for the Omni Deploy platform"
+
+[dependencies]
+omni-common = { path = "../omni-common" }
+omni-build = { path = "../omni-build" }
+omni-runtime = { path = "../omni-runtime" }
+axum = { version = "0.7", features = ["macros", "multipart"] }
+async-trait = "0.1"
+tokio-util = { version = "0.7", features = ["io"] }
+sqlx = { version = "0.8", features = ["postgres", "runtime-tokio", "migrate", "uuid", "chrono", "derive"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+jsonwebtoken = "9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+argon2 = "0.5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+color-eyre = "0.6"
+dotenvy = "0.15"
+tempfile = "3"
+tar = "0.4"
+flate2 = "1"
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"

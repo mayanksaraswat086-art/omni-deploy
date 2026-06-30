@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/omni-common",
+    "crates/omni-cli",
+    "crates/omni-api",
+    "crates/omni-build",
+    "crates/omni-runtime",
+]
