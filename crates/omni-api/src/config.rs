@@ -24,7 +24,10 @@ impl ApiConfig {
 
         ApiConfig {
             database_url: std::env::var("DATABASE_URL")
-                .unwrap_or_else(|_| "postgres://postgres:postgres@localhost:5432/omni_deploy".to_string()),
+                .unwrap_or_else(|_| {
+                    let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_else(|_| ".".to_string());
+                    format!("sqlite:{}/.omni/omni.db?mode=rwc", home)
+                }),
             jwt_secret,
             host: std::env::var("API_HOST").unwrap_or_else(|_| "0.0.0.0".to_string()),
             port: std::env::var("API_PORT")

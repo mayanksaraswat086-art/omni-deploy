@@ -37,8 +37,9 @@ A Rust-based, CLI-first serverless deployment platform where developers deploy c
 ## Prerequisites
 
 - **Rust 1.96+** (install from https://rustup.rs)
-- **PostgreSQL 16+** running locally (or Docker)
 - **just** command runner (optional, for `justfile` recipes)
+
+**Kuch aur install nahi karna hai.** PostgreSQL, Docker, ya koi aur dependency nahi chahiye.
 
 ## Quick Start — Sirf 4 Steps
 
@@ -50,31 +51,32 @@ cd omni-deploy
 cargo build --workspace
 ```
 
-### 2. Start Server (One Command)
-
-**Docker se** (recommended):
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\start.ps1
-```
-Yeh PostgreSQL + API server background mein start karta hai aur default user register karta hai.
-
-**Docker nahi hai to** PostgreSQL alag se install karo (https://www.postgresql.org/download/) aur phir:
-```powershell
-$env:DATABASE_URL="postgres://postgres:postgres@localhost:5432/omni_deploy"
-$env:JWT_SECRET="my-dev-secret"
-cargo run -p omni-api
-```
-
-### 3. Deploy Your Project
+### 2. Init
 
 ```bash
 cd C:\Users\Mayank\Desktop\your-project
 cargo run -p omni-cli -- init --name my-app --language node
+```
+
+### 3. Deploy
+
+```bash
 cargo run -p omni-cli -- deploy
+```
+
+Yeh apne aap:
+1. Local SQLite database create karega (`~/.omni/omni.db`)
+2. API server background mein start karega
+3. Default dev user register karega
+4. Aapka project deploy karega
+
+### 4. Status
+
+```bash
 cargo run -p omni-cli -- status
 ```
 
-### 4. Docker Production Deploy
+### Docker Production Deploy
 
 #### 1. Start all services
 

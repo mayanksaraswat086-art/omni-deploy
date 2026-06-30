@@ -6,7 +6,7 @@ use hyper::server::conn::http1;
 use hyper::service::service_fn;
 use hyper::{Request, Response};
 use hyper_util::rt::TokioIo;
-use sqlx::PgPool;
+use sqlx::SqlitePool;
 use tokio::net::TcpListener;
 use uuid::Uuid;
 
@@ -27,8 +27,8 @@ fn extract_subdomain(host: &str) -> Option<String> {
     None
 }
 
-async fn find_project_id_by_subdomain(pool: &PgPool, subdomain: &str) -> Result<Uuid, String> {
-    let row: Option<(Uuid,)> = sqlx::query_as(
+async fn find_project_id_by_subdomain(pool: &SqlitePool, subdomain: &str) -> Result<Uuid, String> {
+    let row: Option<(String,)> = sqlx::query_as(
         "SELECT id FROM projects WHERE subdomain = $1",
     )
     .bind(subdomain)
@@ -36,7 +36,8 @@ async fn find_project_id_by_subdomain(pool: &PgPool, subdomain: &str) -> Result<
     .await
     .map_err(|e| format!("DB error: {}", e))?;
 
-    row.map(|r| r.0).ok_or_else(|| format!("Project not found for subdomain '{}'", subdomain))
+    let id_str = row.map(|r| r.0).ok_or_else(|| format!("Project not found for subdomain '{}'", subdomain))?;
+    Uuid::parse_str(&id_str).map_err(|e| format!("Invalid UUID: {}", e))
 }
 
 async fn forward_to_vm(
@@ -100,7 +101,7 @@ async fn forward_to_vm(
 #[derive(Clone)]
 pub struct AppState {
     pub vm_pool: Arc<VmPool>,
-    pub db: PgPool,
+    pub db: SqlitePool,
 }
 
 async fn handle_request(
@@ -155,7 +156,7 @@ async fn handle_request(
     }
 }
 
-pub async fn run_proxy(vm_pool: Arc<VmPool>, db: PgPool, addr: SocketAddr) -> color_eyre::eyre::Result<()> {
+pub async fn run_proxy(vm_pool: Arc<VmPool>, db: SqlitePool, addr: SocketAddr) -> color_eyre::eyre::Result<()> {
     let listener = TcpListener::bind(addr).await?;
     tracing::info!("Proxy listening on {}", addr);
 

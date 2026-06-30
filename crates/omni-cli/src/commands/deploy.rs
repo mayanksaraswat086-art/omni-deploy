@@ -5,17 +5,80 @@ use indicatif::{ProgressBar, ProgressStyle};
 use omni_common::config::OmniConfig;
 use reqwest::Client;
 
-use super::credentials::load_credentials;
+use super::credentials::{load_credentials, save_credentials, Credentials};
+
+const API_URL: &str = "http://localhost:3000";
+
+/// Ensure a local dev user exists and save credentials.
+async fn ensure_dev_login(client: &Client) -> Result<Credentials> {
+    // Try existing credentials
+    if let Ok(creds) = load_credentials() {
+        return Ok(creds);
+    }
+
+    // Register default dev user
+    let email = "dev@localhost.com";
+    let password = "dev-password";
+
+    let resp = client
+        .post(format!("{}/api/auth/register", API_URL))
+        .json(&serde_json::json!({ "email": email, "password": password }))
+        .send()
+        .await
+        .wrap_err("Failed to register dev user")?;
+
+    if !resp.status().is_success() && resp.status() != 409 {
+        // 409 = already exists, which is fine
+        let body: serde_json::Value = resp.json().await.unwrap_or_default();
+        let error = body["error"].as_str().unwrap_or("Registration failed");
+        // If not "already exists", try login
+        if !error.contains("already") && !error.contains("exists") && !error.contains("duplicate") {
+            return Err(color_eyre::eyre::eyre!("{}", error));
+        }
+    }
+
+    // Login
+    let resp = client
+        .post(format!("{}/api/auth/login", API_URL))
+        .json(&serde_json::json!({ "email": email, "password": password }))
+        .send()
+        .await
+        .wrap_err("Failed to login as dev user")?;
+
+    if !resp.status().is_success() {
+        let body: serde_json::Value = resp.json().await.unwrap_or_default();
+        let error = body["error"].as_str().unwrap_or("Login failed");
+        return Err(color_eyre::eyre::eyre!("{}", error));
+    }
+
+    let body: serde_json::Value = resp.json().await?;
+    let token = body["token"]
+        .as_str()
+        .ok_or_else(|| color_eyre::eyre::eyre!("No token in response"))?
+        .to_string();
+
+    let creds = Credentials {
+        api_url: API_URL.to_string(),
+        token,
+        email: email.to_string(),
+    };
+    save_credentials(&creds)?;
+    tracing::info!("Dev user auto-login successful");
+
+    Ok(creds)
+}
 
 pub async fn run() -> Result<()> {
-    let creds = load_credentials()?;
+    super::server::ensure_server(API_URL).await?;
+
+    let client = Client::new();
+    let creds = ensure_dev_login(&client).await?;
+
     let current_dir = std::env::current_dir().wrap_err("Failed to get current directory")?;
     let config = OmniConfig::load(&current_dir)
         .wrap_err("Not an omni project. Run `omni init` first.")?;
 
     println!("📦 Deploying {} ({})", config.project.name, config.project.language);
-
-    let client = Client::new();
 
     let project = find_or_create_project(&client, &creds, &config).await?;
     let project_id = project["id"].as_str().unwrap().to_string();
@@ -68,7 +131,7 @@ pub async fn run() -> Result<()> {
 
 async fn find_or_create_project(
     client: &Client,
-    creds: &super::credentials::Credentials,
+    creds: &Credentials,
     config: &OmniConfig,
 ) -> Result<serde_json::Value> {
     let list_resp = client

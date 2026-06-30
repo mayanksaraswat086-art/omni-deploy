@@ -8,7 +8,7 @@ use serde::Serialize;
 
 #[derive(Clone)]
 pub struct AppState {
-    pub db: sqlx::PgPool,
+    pub db: sqlx::SqlitePool,
     pub config: config::ApiConfig,
     pub _vm_pool: std::sync::Arc<omni_runtime::VmPool>,
 }

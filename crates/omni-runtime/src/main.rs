@@ -1,7 +1,7 @@
 use std::net::SocketAddr;
 use std::sync::Arc;
 
-use sqlx::postgres::PgPoolOptions;
+use sqlx::sqlite::SqlitePoolOptions;
 use tracing_subscriber::EnvFilter;
 
 use omni_runtime::{proxy, scheduler, vm_pool::VmPool};
@@ -15,8 +15,11 @@ async fn main() -> color_eyre::eyre::Result<()> {
         .init();
 
     let database_url = std::env::var("DATABASE_URL")
-        .unwrap_or_else(|_| "postgres://postgres:postgres@localhost:5432/omni_deploy".to_string());
-    let db = PgPoolOptions::new()
+        .unwrap_or_else(|_| {
+            let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_else(|_| ".".to_string());
+            format!("sqlite:{}/.omni/omni.db?mode=rwc", home)
+        });
+    let db = SqlitePoolOptions::new()
         .max_connections(5)
         .connect(&database_url)
         .await?;

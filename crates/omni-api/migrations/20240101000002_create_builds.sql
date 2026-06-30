@@ -1,8 +1,9 @@
 CREATE TABLE IF NOT EXISTS builds (
-    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    project_id  UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-    status      TEXT NOT NULL DEFAULT 'queued',
-    rootfs_url  TEXT,
-    error_log   TEXT,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    id         TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    status     TEXT NOT NULL DEFAULT 'queued',
+    rootfs_url TEXT,
+    error_log  TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 );

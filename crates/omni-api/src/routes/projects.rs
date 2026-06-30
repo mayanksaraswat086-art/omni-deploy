@@ -341,7 +341,7 @@ pub async fn deploy_project(
 }
 
 async fn run_build(
-    db: &sqlx::PgPool,
+    db: &sqlx::SqlitePool,
     build_id: Uuid,
     source_path: &str,
 ) -> color_eyre::eyre::Result<()> {

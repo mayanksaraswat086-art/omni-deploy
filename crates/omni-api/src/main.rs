@@ -5,8 +5,8 @@ use axum::{
     routing::{delete, get, post},
     Router,
 };
+use sqlx::sqlite::SqlitePoolOptions;
 use sqlx::migrate::Migrator;
-use sqlx::postgres::PgPoolOptions;
 use tower_http::cors::CorsLayer;
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::EnvFilter;
@@ -26,22 +26,24 @@ async fn main() -> color_eyre::eyre::Result<()> {
     let config = ApiConfig::from_env();
     let api_addr: SocketAddr = format!("{}:{}", &config.host, config.port).parse()?;
 
-    let pool = PgPoolOptions::new()
-        .max_connections(15)
-        .connect(&config.database_url)
+    // Default: SQLite at ~/.omni/omni.db — no PostgreSQL needed
+    let db_path = config.database_url.clone();
+    let pool = SqlitePoolOptions::new()
+        .max_connections(5)
+        .connect(&db_path)
         .await
         .map_err(|e| {
             color_eyre::eyre::eyre!(
-                "Failed to connect to PostgreSQL at {}\n\n  {}\n\n  Make sure PostgreSQL is running:\n  - Docker: docker run -d --name omni-pg -e POSTGRES_DB=omni_deploy -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16-alpine\n  - Windows: run `scripts/setup.ps1` to install PostgreSQL\n  - Or set DATABASE_URL to your existing PostgreSQL instance",
-                config.database_url, e
+                "Failed to connect to database at {}\n\n  {}\n\n  Make sure the directory exists, e.g.:\n  mkdir ~/.omni\n\n  Or set DATABASE_URL to a SQLite path like: sqlite:~/.omni/omni.db?mode=rwc",
+                db_path, e
             )
         })?;
 
+    // Run migrations
     let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let migrations_dir = manifest_dir.join("migrations");
     let migrator = Migrator::new(migrations_dir).await?;
     migrator.run(&pool).await?;
-
     tracing::info!("Database migrations applied successfully");
 
     // Spawn reverse proxy for subdomain → VM routing
