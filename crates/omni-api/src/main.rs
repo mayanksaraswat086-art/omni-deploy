@@ -29,7 +29,13 @@ async fn main() -> color_eyre::eyre::Result<()> {
     let pool = PgPoolOptions::new()
         .max_connections(15)
         .connect(&config.database_url)
-        .await?;
+        .await
+        .map_err(|e| {
+            color_eyre::eyre::eyre!(
+                "Failed to connect to PostgreSQL at {}\n\n  {}\n\n  Make sure PostgreSQL is running:\n  - Docker: docker run -d --name omni-pg -e POSTGRES_DB=omni_deploy -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16-alpine\n  - Windows: run `scripts/setup.ps1` to install PostgreSQL\n  - Or set DATABASE_URL to your existing PostgreSQL instance",
+                config.database_url, e
+            )
+        })?;
 
     let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let migrations_dir = manifest_dir.join("migrations");

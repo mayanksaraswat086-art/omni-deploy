@@ -80,6 +80,19 @@ Make sure PostgreSQL is running. Then create the database:
 psql -U postgres -c "CREATE DATABASE omni_deploy;"
 ```
 
+### 1b. Windows — Quick Setup (No Docker required)
+
+Run the setup script to install PostgreSQL automatically:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
+```
+
+This installs PostgreSQL via winget, creates the `omni_deploy` database, and sets environment variables.
+
+If winget fails, download PostgreSQL from:
+https://www.enterprisedb.com/downloads/postgres-postgresql-downloads
+
 ### 5. Configure environment
 
 Create a `.env` file in the project root (or copy defaults are already set):
@@ -350,7 +363,11 @@ cargo watch -x check
 omni-deploy/
 ├── Cargo.toml              # Workspace definition
 ├── justfile                # Task runner recipes
+├── Dockerfile              # Production Docker image
+├── docker-compose.yml      # Docker Compose (Postgres + MinIO + API)
 ├── .env.example            # Environment variable template
+├── scripts/
+│   └── setup.ps1           # Windows setup script (install PostgreSQL)
 ├── crates/
 │   ├── omni-common/        # Shared types, config parser, errors
 │   │   └── src/
